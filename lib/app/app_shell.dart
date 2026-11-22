@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../core/data/firebase_backend.dart';
 import '../core/logging/app_log.dart';
+import '../core/widgets/app_logo.dart';
 import '../features/closet/add_item_screen.dart';
+import '../features/closet/closet_heading.dart';
 import '../features/closet/closet_screen.dart';
 import '../features/fit_check/fit_check_screen.dart';
 import '../features/outfits/outfit_request_screen.dart';
 import '../features/settings/settings_screen.dart';
-import 'app.dart';
 import 'app_dependencies.dart';
 import 'offline_banner.dart';
 
@@ -127,33 +128,22 @@ class _AppShellState extends State<AppShell> {
                 padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
                 child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: plum,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.checkroom,
-                        color: Colors.white,
-                        semanticLabel: 'FitCheck AI logo',
-                      ),
-                    ),
-                    const SizedBox(width: 10),
+                    const AppLogo(size: 40),
+                    const SizedBox(width: 12),
                     // Expanded, so large text sizes shorten the title rather
                     // than push the buttons off screen.
                     Expanded(
                       child: Semantics(
                         header: true,
-                        child: const Text(
-                          'Fitcheck AI',
+                        child: Text(
+                          'FitCheck AI',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.8,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.5,
+                              ),
                         ),
                       ),
                     ),
@@ -188,8 +178,6 @@ class _AppShellState extends State<AppShell> {
     bottomNavigationBar: NavigationBar(
       selectedIndex: tab,
       onDestinationSelected: (value) => goToTab(value, 'bottom bar'),
-      backgroundColor: Colors.white,
-      indicatorColor: const Color(0xFFE9DDFB),
       destinations: const [
         NavigationDestination(
           icon: Icon(Icons.space_dashboard_outlined),
@@ -217,44 +205,20 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
-  Widget heading(String eyebrow, String title, String subtitle) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        eyebrow,
-        style: const TextStyle(
-          color: plum,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 2,
-        ),
-      ),
-      const SizedBox(height: 9),
-      Text(
-        title,
-        style: const TextStyle(
-          fontSize: 30,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -1,
-        ),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        subtitle,
-        style: const TextStyle(color: Color(0xFF81788C), height: 1.5),
-      ),
-      const SizedBox(height: 24),
-    ],
-  );
+  Widget heading(String eyebrow, String title, String subtitle) =>
+      ClosetHeading(eyebrow: eyebrow, title: title, subtitle: subtitle);
 
-  Widget card(Widget child, {Color color = Colors.white}) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: const Color(0xFFEEE8F4)),
+  Widget card(Widget child) => ClosetCard(child: child);
+
+  /// A small muted label above a group of chips.
+  Widget sectionLabel(String text) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 11,
+      letterSpacing: 1.5,
+      fontWeight: FontWeight.w700,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),
-    child: child,
   );
 
   void _openOutfitPlanner() {
@@ -285,23 +249,17 @@ class _AppShellState extends State<AppShell> {
         label: const Text('Plan an outfit with live weather'),
       ),
       const SizedBox(height: 24),
-      const Text(
+      Text(
         'What’s on your agenda?',
-        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 14),
       card(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'THE OCCASION',
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 1.5,
-                color: Colors.black54,
-              ),
-            ),
+            sectionLabel('THE OCCASION'),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -319,14 +277,7 @@ class _AppShellState extends State<AppShell> {
                   .toList(),
             ),
             const SizedBox(height: 18),
-            const Text(
-              'YOUR MOOD',
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 1.5,
-                color: Colors.black54,
-              ),
-            ),
+            sectionLabel('YOUR MOOD'),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -359,7 +310,7 @@ class _AppShellState extends State<AppShell> {
       card(
         Row(
           children: [
-            const Icon(Icons.favorite_border, color: plum),
+            const Icon(Icons.favorite_border),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -431,18 +382,26 @@ class _AppShellState extends State<AppShell> {
               'Let’s find your fit.',
               '$occasion plans. $style energy. Entirely you.',
             ),
-            const Row(
+            Row(
               children: [
-                Icon(Icons.auto_awesome, color: plum, size: 18),
-                SizedBox(width: 8),
-                Text(
-                  'Stylist preview',
-                  style: TextStyle(color: plum, fontWeight: FontWeight.w600),
+                const Icon(Icons.auto_awesome, size: 18),
+                const SizedBox(width: 8),
+                // Expanded, so large text sizes shorten this label rather
+                // than push "Demo chat" off screen.
+                const Expanded(
+                  child: Text(
+                    'Stylist preview',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
                 ),
-                Spacer(),
                 Text(
                   'Demo chat',
-                  style: TextStyle(color: Colors.black54, fontSize: 11),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -494,17 +453,9 @@ class _AppShellState extends State<AppShell> {
                   children: [
                     const Row(
                       children: [
-                        Text(
-                          'THE WEEKEND EDIT',
-                          style: TextStyle(
-                            color: plum,
-                            fontSize: 11,
-                            letterSpacing: 1.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        EyebrowPill('THE WEEKEND EDIT'),
                         Spacer(),
-                        Icon(Icons.favorite_border, color: plum),
+                        Icon(Icons.favorite_border),
                       ],
                     ),
                     const SizedBox(height: 18),
@@ -541,10 +492,13 @@ class _AppShellState extends State<AppShell> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Linen shirt · Everyday shorts · Green sneakers',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.black54, height: 1.5),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        height: 1.5,
+                      ),
                     ),
                     const SizedBox(height: 18),
                     FilledButton.icon(
@@ -596,7 +550,7 @@ class _AppShellState extends State<AppShell> {
                 AppLog.tap('Send message', screen: 'Outfits');
                 send();
               },
-              icon: const Icon(Icons.arrow_upward, color: plum),
+              icon: const Icon(Icons.arrow_upward),
             ),
           ),
         ),
@@ -604,29 +558,33 @@ class _AppShellState extends State<AppShell> {
     ],
   );
 
-  Widget bubble(String text, bool user) => Align(
-    alignment: user ? Alignment.centerRight : Alignment.centerLeft,
-    child: Container(
-      constraints: const BoxConstraints(maxWidth: 330),
-      margin: const EdgeInsets.only(bottom: 12, top: 4),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: user ? plum : const Color(0xFFEFE7FA),
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(20),
-          topRight: const Radius.circular(20),
-          bottomLeft: Radius.circular(user ? 20 : 4),
-          bottomRight: Radius.circular(user ? 4 : 20),
+  Widget bubble(String text, bool user) {
+    final colors = Theme.of(context).colorScheme;
+    return Align(
+      alignment: user ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 330),
+        margin: const EdgeInsets.only(bottom: 12, top: 4),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          // Ink text on tomato; white on tomato is too low in contrast.
+          color: user ? colors.primary : colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
+            bottomLeft: Radius.circular(user ? 20 : 4),
+            bottomRight: Radius.circular(user ? 4 : 20),
+          ),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: user ? colors.onPrimary : colors.onSurface,
+            height: 1.5,
+            fontSize: 14,
+          ),
         ),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: user ? Colors.white : ink,
-          height: 1.5,
-          fontSize: 14,
-        ),
-      ),
-    ),
-  );
+    );
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/data/models.dart';
 import '../../core/data/repositories.dart';
 import '../../core/logging/app_log.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/widgets/status_views.dart';
 import 'add_item_screen.dart';
 import 'closet_heading.dart';
@@ -185,16 +186,17 @@ class _ClosetScreenState extends State<ClosetScreen> {
   Widget _buildItemCard(ClothingItem item) {
     final name = itemName(item);
     final details = _cardDetails(item);
+    final colors = Theme.of(context).colorScheme;
     return InkWell(
       key: ValueKey(item.id),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(fitRadius),
       onTap: () => _openItem(item),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFEEE8F4)),
+          color: colors.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(fitRadius),
+          border: Border.all(color: colors.outline, width: fitBorderWidth),
         ),
         child: Column(
           crossAxisAlignment: .start,
@@ -215,7 +217,7 @@ class _ClosetScreenState extends State<ClosetScreen> {
                 details,
                 maxLines: 1,
                 overflow: .ellipsis,
-                style: const TextStyle(fontSize: 11, color: Colors.black54),
+                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
               ),
             ],
           ],

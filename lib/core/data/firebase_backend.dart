@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../firebase_options.dart';
 import '../logging/app_log.dart';
 import '../logging/logging_backend.dart';
+import '../theme/app_theme.dart';
 import 'app_check_mode.dart';
 import 'backend_services.dart';
 
@@ -81,6 +82,8 @@ class _FirebaseBackendState extends State<FirebaseBackend> {
       }
       return MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(Brightness.light),
+        darkTheme: buildAppTheme(Brightness.dark),
         home: Scaffold(
           body: Center(
             child: Padding(

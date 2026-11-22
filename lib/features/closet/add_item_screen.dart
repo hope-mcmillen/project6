@@ -83,7 +83,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final iconColor = Theme.of(context).colorScheme.onSurface;
     // Pushed from the closet it gets a back button; as an app tab it does not.
     final isPushed = ModalRoute.of(context)?.canPop ?? false;
     return Scaffold(
@@ -100,13 +100,16 @@ class _AddItemScreenState extends State<AddItemScreen> {
             child: Column(
               crossAxisAlignment: .stretch,
               children: [
-                Icon(Icons.add_a_photo_outlined, size: 90, color: primary),
+                Icon(Icons.add_a_photo_outlined, size: 90, color: iconColor),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Photograph only the clothing item, laid flat or on a '
                   'hanger, with no people in the photo.',
                   textAlign: .center,
-                  style: TextStyle(color: Colors.black54, height: 1.5),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    height: 1.5,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(

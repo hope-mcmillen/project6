@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/widgets/app_logo.dart';
 import 'privacy_notice.dart';
 
 /// First-launch screen: the privacy notice and the 18+ confirmation.
@@ -39,25 +40,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 32),
-            Icon(
-              Icons.checkroom,
-              size: 72,
-              color: theme.colorScheme.primary,
-              semanticLabel: 'FitCheck AI logo',
-            ),
-            const SizedBox(height: 16),
+            const Center(child: AppLogo(size: 128)),
+            const SizedBox(height: 20),
             Semantics(
               header: true,
               child: Text(
                 'FitCheck AI',
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium,
+                style: theme.textTheme.displaySmall,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Outfits from the clothes you already own.',
               textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w900,
+              ),
             ),
             const SizedBox(height: 32),
             Semantics(
