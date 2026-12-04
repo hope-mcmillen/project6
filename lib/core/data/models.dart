@@ -183,9 +183,18 @@ class WeatherSummary {
     required this.rainChancePercent,
     this.locationLabel = '',
   });
+
+  /// Stored in Celsius, the unit the weather provider and AI context use.
   final double temperatureC;
   final int rainChancePercent;
   final String locationLabel;
+
+  /// The temperature in Fahrenheit, for display.
+  double get temperatureF => temperatureC * 9 / 5 + 32;
+
+  /// What the app shows, for example `72°F`.
+  String get temperatureLabel => '${temperatureF.round()}°F';
+
   Map<String, dynamic> toMap() => {
     'temperatureC': temperatureC,
     'rainChancePercent': rainChancePercent,

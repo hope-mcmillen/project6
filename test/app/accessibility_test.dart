@@ -51,6 +51,7 @@ void main() {
         photoPath: '/picked/outfit.jpg',
         occasion: 'Work',
         service: FakeFitCheckService(),
+        clothingOnlyConfirmed: true,
         readPhoto: (_) async => Uint8List(0),
         preparePhoto: (bytes) async => bytes,
         savePhoto: (path) async => path,

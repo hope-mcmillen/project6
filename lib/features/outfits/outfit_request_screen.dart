@@ -89,6 +89,9 @@ class _OutfitRequestScreenState extends State<OutfitRequestScreen> {
 
   Future<void> _loadWeather({String? city}) async {
     if (_loadingWeather || _requesting) return;
+    // Close the keyboard so the result is not hidden behind it.
+    // initState also calls this, so do not look up the focus scope here.
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _loadingWeather = true;
       _weather = null;
@@ -173,6 +176,47 @@ class _OutfitRequestScreenState extends State<OutfitRequestScreen> {
     }
   }
 
+  /// At or above this chance of rain, the card shows an umbrella.
+  static const _rainyPercent = 50;
+
+  Widget _weatherSummary(WeatherSummary weather) {
+    final theme = Theme.of(context);
+    final place = weather.locationLabel.isEmpty
+        ? 'Current location'
+        : weather.locationLabel;
+    final rainy = weather.rainChancePercent >= _rainyPercent;
+    return Semantics(
+      container: true,
+      label:
+          '$place: ${weather.temperatureLabel}, '
+          '${weather.rainChancePercent}% chance of rain',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Icon(
+            rainy ? Icons.umbrella_outlined : Icons.wb_sunny_outlined,
+            size: 40,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(place, style: theme.textTheme.titleSmall),
+                Text(
+                  weather.temperatureLabel,
+                  style: theme.textTheme.headlineMedium,
+                ),
+                Text('${weather.rainChancePercent}% chance of rain'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _weatherCard() {
     final weather = _weather;
     final controlsEnabled = !_loadingWeather && !_requesting;
@@ -188,15 +232,14 @@ class _OutfitRequestScreenState extends State<OutfitRequestScreen> {
               const LinearProgressIndicator(semanticsLabel: 'Loading weather'),
             if (_weatherError case final error?) Text(error),
             if (weather != null) ...[
+              _weatherSummary(weather),
+              const SizedBox(height: 8),
               Text(
-                weather.locationLabel.isEmpty
-                    ? 'Current location'
-                    : weather.locationLabel,
-              ),
-              Text('${weather.temperatureC} °C'),
-              Text('${weather.rainChancePercent}% chance of rain'),
-              const Text(
-                'Location rounded to 0.01° and rain chance rounded to whole percent.',
+                'Location rounded to 0.01° and rain chance rounded to whole '
+                'percent.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               Wrap(
                 children: [

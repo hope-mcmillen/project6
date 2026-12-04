@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/logging/app_log.dart';
+import 'clothing_only_dialog.dart';
+import 'fit_check_photos.dart';
 import 'fit_check_result_screen.dart';
 import 'fit_check_service.dart';
 
@@ -17,12 +19,19 @@ class FitCheckScreen extends StatefulWidget {
     super.key,
     this.service = const PendingFitCheckService(),
     this.pickPhoto = _pickWithImagePicker,
+    this.confirmClothingOnly = askClothingOnly,
+    this.discardPhoto = discardFitCheckPhoto,
   });
 
-  /// Member 3's Fit Check AI from M3-09. Until it is merged, the result
-  /// screen explains that feedback is not connected yet.
+  /// The app shell passes the live AI service. The default only explains that
+  /// feedback is not connected, for screens built without Firebase.
   final FitCheckService service;
   final PickFitCheckPhoto pickPhoto;
+
+  /// Asked for every photo. A photo the user does not confirm never reaches
+  /// the AI and is deleted.
+  final ConfirmClothingOnly confirmClothingOnly;
+  final DiscardFitCheckPhoto discardPhoto;
 
   static const occasions = [
     'Everyday',
@@ -52,6 +61,16 @@ class _FitCheckScreenState extends State<FitCheckScreen> {
     try {
       final photo = await widget.pickPhoto(source);
       if (photo == null || !mounted) return;
+      final clothingOnly = await widget.confirmClothingOnly(
+        context,
+        photo.path,
+      );
+      if (!clothingOnly) {
+        AppLog.ui('Fit Check: photo not confirmed as clothing-only, discarded');
+        await widget.discardPhoto(photo.path);
+        return;
+      }
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
           settings: const RouteSettings(name: '/fit-check-result'),
@@ -59,6 +78,7 @@ class _FitCheckScreenState extends State<FitCheckScreen> {
             photoPath: photo.path,
             occasion: _occasion,
             service: widget.service,
+            clothingOnlyConfirmed: true,
           ),
         ),
       );

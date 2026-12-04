@@ -26,6 +26,7 @@ class FitCheckResultScreen extends StatefulWidget {
     required this.photoPath,
     required this.occasion,
     required this.service,
+    required this.clothingOnlyConfirmed,
     this.readPhoto = _readFile,
     this.preparePhoto = resizePhotoForAi,
     this.savePhoto = saveFitCheckPhoto,
@@ -35,6 +36,10 @@ class FitCheckResultScreen extends StatefulWidget {
   final String photoPath;
   final String occasion;
   final FitCheckService service;
+
+  /// Whether the user confirmed this photo shows only clothing. The AI
+  /// service refuses the photo without it.
+  final bool clothingOnlyConfirmed;
   final ReadFitCheckPhoto readPhoto;
   final PrepareFitCheckPhoto preparePhoto;
   final SaveFitCheckPhoto savePhoto;
@@ -83,7 +88,11 @@ class _FitCheckResultScreenState extends State<FitCheckResultScreen> {
         await widget.readPhoto(widget.photoPath),
       );
       final feedback = await widget.service.checkFit(
-        FitCheckRequest(photo: bytes, occasion: widget.occasion),
+        FitCheckRequest(
+          photo: bytes,
+          occasion: widget.occasion,
+          clothingOnlyConfirmed: widget.clothingOnlyConfirmed,
+        ),
       );
       if (mounted) setState(() => _feedback = feedback);
     } on AiServiceException catch (error) {

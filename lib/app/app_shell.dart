@@ -167,7 +167,7 @@ class _AppShellState extends State<AppShell> {
                   1 => wardrobe(),
                   2 => capture(),
                   3 => outfits(),
-                  _ => const FitCheckScreen(),
+                  _ => FitCheckScreen(service: BackendScope.of(context).ai),
                 },
               ),
             ],
